@@ -84,25 +84,6 @@
             android:textColor="@color/text_primary"
             android:textSize="13sp"
             android:textStyle="bold" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
-
-        <ImageView
-            android:id="@+id/btnHistoryReset"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/bg_setting_icon"
-            android:backgroundTint="@color/chip_expense_bg"
-            android:clickable="true"
-            android:contentDescription="Reset all data"
-            android:elevation="2dp"
-            android:focusable="true"
-            android:padding="9dp"
-            android:src="@drawable/ic_delete"
-            app:tint="@color/expense" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

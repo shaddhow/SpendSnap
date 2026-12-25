@@ -15,7 +15,6 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import java.io.File
 
 class HistoryFragment : Fragment() {
 
@@ -85,27 +84,6 @@ class HistoryFragment : Fragment() {
             chip.setOnClickListener {
                 HapticHelper.tap(chip)
                 updateChips(filter)
-            }
-        }
-
-        val btnHistoryReset = view.findViewById<View>(R.id.btnHistoryReset)
-        btnHistoryReset.setOnClickListener {
-            HapticHelper.tap(btnHistoryReset)
-            AppDialogs.showResetDialog(requireContext()) {
-                HapticHelper.confirm(btnHistoryReset)
-                val appCtx = requireContext().applicationContext
-                TransactionRepository.clearAll(appCtx)
-                SmartIconResolver.clearCustomIconOverrides(appCtx)
-                UserManager.resetUserData(appCtx)
-                NotificationHelper.cancelDailyReminder(appCtx)
-                File(appCtx.filesDir, "profile_avatar.jpg").delete()
-                AuthManager.signOut(appCtx) {
-                    if (!isAdded) return@signOut
-                    val intent = Intent(requireContext(), WelcomeActivity::class.java)
-                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    startActivity(intent)
-                    requireActivity().finish()
-                }
             }
         }
 

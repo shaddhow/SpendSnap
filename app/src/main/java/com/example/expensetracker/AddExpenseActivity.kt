@@ -118,7 +118,7 @@ class AddExpenseActivity : AppCompatActivity() {
         IncomeSource(Category.SALARY, "Salary", R.drawable.ic_cat_salary, R.color.income),
         IncomeSource(Category.TUITION, "Tuition", R.drawable.ic_cat_education, R.color.cat_teal),
         IncomeSource(Category.LOAN_RETURN, "Loan Back", R.drawable.ic_cat_loan_return, R.color.accent_text),
-        IncomeSource(Category.FREELANCE, "Freelance", R.drawable.ic_kw_laptop, R.color.sky),
+        IncomeSource(Category.FREELANCE, "Freelance", R.drawable.ic_cat_freelance, R.color.sky),
         IncomeSource(Category.BUSINESS, "Business", R.drawable.ic_cat_business, R.color.cat_violet),
         IncomeSource(Category.BONUS, "Bonus/Gift", R.drawable.ic_cat_bonus, R.color.amber),
         IncomeSource(Category.ALLOWANCE, "Allowance", R.drawable.ic_cat_allowance, R.color.expense),
@@ -492,9 +492,15 @@ class AddExpenseActivity : AppCompatActivity() {
             }
             if (!prefillCatName.isNullOrEmpty()) {
                 val cat = Category.entries.firstOrNull { it.name == prefillCatName }
-                if (cat != null && cat != Category.INCOME) {
-                    selectedCategory = cat
-                    updateTypeSelection("EXPENSE")
+                if (cat != null) {
+                    val incomeIdx = incomeSources.indexOfFirst { it.category == cat }
+                    if (incomeIdx >= 0) {
+                        selectedIncomeIndex = incomeIdx
+                        updateTypeSelection("INCOME")
+                    } else {
+                        selectedCategory = cat
+                        updateTypeSelection("EXPENSE")
+                    }
                 }
             }
             if (prefillAmount > 0L) {

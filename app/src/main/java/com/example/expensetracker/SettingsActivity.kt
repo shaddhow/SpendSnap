@@ -126,12 +126,14 @@ class SettingsActivity : AppCompatActivity() {
                 currentBudget = if (currentBudget > 0L) currentBudget else UserManager.getMonthlyBudget(this),
                 onUseAutoIncome = {
                     updateBudgetLabel()
+                    NotificationHelper.checkAndNotifyBudget(this)
                     AppFeedback.show(this, "Budget set to Auto (Monthly Income)", AppFeedback.Tone.SUCCESS)
                 }
             ) { newBudget ->
                 UserManager.saveMonthlyBudget(this, newBudget)
                 updateBudgetLabel()
                 CloudSyncManager.saveProfile(UserManager.getUserName(this), newBudget)
+                NotificationHelper.checkAndNotifyBudget(this)
                 AppFeedback.show(this, "Budget set to ${Format.taka(newBudget)}", AppFeedback.Tone.SUCCESS)
             }
         }
@@ -161,7 +163,11 @@ class SettingsActivity : AppCompatActivity() {
             AppDialogs.showPrivacyPolicyDialog(this)
         }
 
-        // Danger Zone: Delete Account (always visible, supports both Google-signed-in & Guest mode)
+        // Danger Zone: Delete Account (only visible when signed in with Google)
+        val dividerDeleteAccount = findViewById<View>(R.id.dividerDeleteAccount)
+        val isSignedIn = AuthManager.currentUser() != null
+        rowDeleteAccount.visibility = if (isSignedIn) View.VISIBLE else View.GONE
+        dividerDeleteAccount.visibility = if (isSignedIn) View.VISIBLE else View.GONE
         rowDeleteAccount.setOnClickListener {
             HapticHelper.tap(rowDeleteAccount)
             confirmDeleteAccount(rowDeleteAccount)
