@@ -694,6 +694,7 @@ class DashboardFragment : Fragment() {
             ) { newBudget ->
                 UserManager.saveMonthlyBudget(requireContext(), newBudget)
                 CloudSyncManager.saveProfile(UserManager.getUserName(requireContext()), newBudget)
+                NotificationHelper.checkAndNotifyBudget(requireContext())
                 refreshData(view)
                 AppFeedback.show(
                     requireActivity(),

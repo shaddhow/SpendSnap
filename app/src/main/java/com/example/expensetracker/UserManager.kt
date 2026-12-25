@@ -239,4 +239,16 @@ object UserManager {
     fun resetUserData(context: Context) {
         clearUserData(context)
     }
+
+    /**
+     * Clears all local transactions, icon overrides, preferences, reminders, and profile photo.
+     */
+    fun clearAllSessionData(context: Context) {
+        val appCtx = context.applicationContext
+        TransactionRepository.clearAll(appCtx)
+        SmartIconResolver.clearCustomIconOverrides(appCtx)
+        resetUserData(appCtx)
+        NotificationHelper.cancelDailyReminder(appCtx)
+        java.io.File(appCtx.filesDir, "profile_avatar.jpg").delete()
+    }
 }

@@ -43,6 +43,9 @@
         <activity
             android:name=".SnapCameraActivity"
             android:exported="false" />
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

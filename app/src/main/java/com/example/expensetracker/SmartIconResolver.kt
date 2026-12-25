@@ -306,7 +306,10 @@ object SmartIconResolver {
             hasAny(text, "shirt", "shoe", "dress", "pant", "bag", "shopping", "market", "jama", "juta", "kapor", "kenakata") ->
                 LocalMatch(R.drawable.ic_cat_shopping, R.color.amber)
 
-            hasAny(text, "salary", "bonus", "freelance", "pocket", "income") ->
+            hasAny(text, "loan", "loan back", "repay", "ferot", "borrow") ->
+                LocalMatch(R.drawable.ic_cat_loan_return, R.color.accent_text)
+
+            hasAny(text, "salary", "bonus", "freelance", "pocket", "allowance", "income") ->
                 LocalMatch(R.drawable.ic_quick_budget, R.color.income)
 
             else -> null
@@ -314,13 +317,13 @@ object SmartIconResolver {
     }
 
     fun categoryColorRes(category: Category): Int = when (category) {
-        Category.FOOD -> R.color.accent_text
-        Category.TRANSPORT -> R.color.sky
-        Category.SHOPPING -> R.color.amber
-        Category.BILLS -> R.color.cat_violet
-        Category.HEALTH, Category.INCOME -> R.color.income
-        Category.EDUCATION -> R.color.cat_teal
-        Category.LEISURE -> R.color.expense
+        Category.FOOD, Category.LOAN_RETURN -> R.color.accent_text
+        Category.TRANSPORT, Category.FREELANCE -> R.color.sky
+        Category.SHOPPING, Category.BONUS -> R.color.amber
+        Category.BILLS, Category.BUSINESS -> R.color.cat_violet
+        Category.HEALTH, Category.INCOME, Category.SALARY -> R.color.income
+        Category.EDUCATION, Category.TUITION -> R.color.cat_teal
+        Category.LEISURE, Category.ALLOWANCE -> R.color.expense
         Category.OTHER -> R.color.text_secondary
     }
 

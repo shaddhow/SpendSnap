@@ -33,7 +33,12 @@ import java.util.Locale
 
 class AddExpenseActivity : AppCompatActivity() {
 
-    private data class IncomeSource(val label: String, val iconRes: Int, val colorRes: Int)
+    private data class IncomeSource(
+        val category: Category,
+        val label: String,
+        val iconRes: Int,
+        val colorRes: Int
+    )
 
     private var selectedType: String = "EXPENSE"
     private var selectedCategory: Category = Category.FOOD
@@ -110,14 +115,14 @@ class AddExpenseActivity : AppCompatActivity() {
     }
 
     private val incomeSources = listOf(
-        IncomeSource("Salary", R.drawable.ic_kw_card, R.color.income),
-        IncomeSource("Pocket", R.drawable.ic_quick_budget, R.color.accent_text),
-        IncomeSource("Freelance", R.drawable.ic_kw_laptop, R.color.sky),
-        IncomeSource("Tuition", R.drawable.ic_cat_education, R.color.cat_teal),
-        IncomeSource("Bonus", R.drawable.ic_kw_bolt, R.color.amber),
-        IncomeSource("Gift", R.drawable.ic_kw_gift, R.color.expense),
-        IncomeSource("Business", R.drawable.ic_kw_grocery, R.color.cat_violet),
-        IncomeSource("Other", R.drawable.ic_cat_other, R.color.text_secondary)
+        IncomeSource(Category.SALARY, "Salary", R.drawable.ic_cat_salary, R.color.income),
+        IncomeSource(Category.TUITION, "Tuition", R.drawable.ic_cat_education, R.color.cat_teal),
+        IncomeSource(Category.LOAN_RETURN, "Loan Back", R.drawable.ic_cat_loan_return, R.color.accent_text),
+        IncomeSource(Category.FREELANCE, "Freelance", R.drawable.ic_cat_freelance, R.color.sky),
+        IncomeSource(Category.BUSINESS, "Business", R.drawable.ic_cat_business, R.color.cat_violet),
+        IncomeSource(Category.BONUS, "Bonus/Gift", R.drawable.ic_cat_bonus, R.color.amber),
+        IncomeSource(Category.ALLOWANCE, "Allowance", R.drawable.ic_cat_allowance, R.color.expense),
+        IncomeSource(Category.INCOME, "Other", R.drawable.ic_cat_other, R.color.text_secondary)
     )
 
     override fun finish() {
@@ -396,7 +401,6 @@ class AddExpenseActivity : AppCompatActivity() {
                 updateOtherLiveIcon(etNote.text.toString())
             }
         }
-
         // Date Picker
         val initialDateMillis = intent.getLongExtra(EXTRA_INITIAL_DATE_MILLIS, -1L)
         if (initialDateMillis > 0L) {
@@ -448,13 +452,23 @@ class AddExpenseActivity : AppCompatActivity() {
                 userPickedIcon = pendingCustomIconKey != null
                 etNote.setText(existing.title)
                 if (existing.isIncome) {
-                    val idx = incomeSources.indexOfFirst {
+                    val idxByCat = incomeSources.indexOfFirst { it.category == existing.category && it.category != Category.INCOME }
+                    val idxByTitle = incomeSources.indexOfFirst {
                         existing.title.contains(it.label, ignoreCase = true)
                     }
-                    selectedIncomeIndex = if (idx >= 0) idx else 0
+                    selectedIncomeIndex = when {
+                        idxByCat >= 0 -> idxByCat
+                        idxByTitle >= 0 -> idxByTitle
+                        existing.category == Category.INCOME -> 7
+                        else -> 0
+                    }
                     updateTypeSelection("INCOME")
                 } else {
-                    if (existing.category != Category.INCOME) {
+                    if (existing.category in listOf(
+                            Category.FOOD, Category.TRANSPORT, Category.SHOPPING, Category.BILLS,
+                            Category.LEISURE, Category.EDUCATION, Category.HEALTH, Category.OTHER
+                        )
+                    ) {
                         selectedCategory = existing.category
                     }
                     updateTypeSelection("EXPENSE")
@@ -478,9 +492,15 @@ class AddExpenseActivity : AppCompatActivity() {
             }
             if (!prefillCatName.isNullOrEmpty()) {
                 val cat = Category.entries.firstOrNull { it.name == prefillCatName }
-                if (cat != null && cat != Category.INCOME) {
-                    selectedCategory = cat
-                    updateTypeSelection("EXPENSE")
+                if (cat != null) {
+                    val incomeIdx = incomeSources.indexOfFirst { it.category == cat }
+                    if (incomeIdx >= 0) {
+                        selectedIncomeIndex = incomeIdx
+                        updateTypeSelection("INCOME")
+                    } else {
+                        selectedCategory = cat
+                        updateTypeSelection("EXPENSE")
+                    }
                 }
             }
             if (prefillAmount > 0L) {
@@ -718,7 +738,7 @@ class AddExpenseActivity : AppCompatActivity() {
             }
 
             val isIncome = selectedType == "INCOME"
-            val categoryToSave = if (isIncome) Category.INCOME else selectedCategory
+            val categoryToSave = if (isIncome) incomeSources[selectedIncomeIndex].category else selectedCategory
             val note = etNote.text.toString().trim()
             val title = when {
                 note.isNotEmpty() -> note

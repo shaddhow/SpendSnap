@@ -15,7 +15,14 @@ enum class Category(val label: String, @DrawableRes val icon: Int) {
     EDUCATION("Education", R.drawable.ic_cat_education),
     HEALTH("Health", R.drawable.ic_cat_health),
     OTHER("Other", R.drawable.ic_cat_other),
-    INCOME("Income", R.drawable.ic_quick_budget)
+    INCOME("Income", R.drawable.ic_quick_budget),
+    SALARY("Salary", R.drawable.ic_cat_salary),
+    TUITION("Tuition", R.drawable.ic_cat_education),
+    LOAN_RETURN("Loan Back", R.drawable.ic_cat_loan_return),
+    FREELANCE("Freelance", R.drawable.ic_cat_freelance),
+    BUSINESS("Business", R.drawable.ic_cat_business),
+    BONUS("Bonus/Gift", R.drawable.ic_cat_bonus),
+    ALLOWANCE("Allowance", R.drawable.ic_cat_allowance)
 }
 
 /**
